@@ -2,7 +2,7 @@
     <!-- Plugin Informations -->
 	<name>genericattributes-address</name>
 	<class>fr.paris.lutece.plugins.genericattributes.modules.address.service.GenericAttributesAddressPlugin</class>
-	<version>3.1.0-SNAPSHOT</version>
+	<version>3.1.0-beta-01</version>
 	<description>module.genericattributes.address.module.description</description>
 	<documentation/>
 	<installation/>
