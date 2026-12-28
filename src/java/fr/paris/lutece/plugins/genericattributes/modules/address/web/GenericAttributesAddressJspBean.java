@@ -39,7 +39,7 @@ import fr.paris.lutece.plugins.address.util.LibraryAddressUtils;
 import fr.paris.lutece.plugins.genericattributes.modules.address.business.SearchAddress;
 import fr.paris.lutece.portal.service.i18n.I18nService;
 import fr.paris.lutece.portal.service.template.AppTemplateService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import fr.paris.lutece.util.ReferenceItem;
 import fr.paris.lutece.util.ReferenceList;
 import fr.paris.lutece.util.html.HtmlTemplate;
@@ -51,6 +51,8 @@ import java.util.Locale;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -66,6 +68,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 @Named
 public class GenericAttributesAddressJspBean
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog ADDRESS_ERRORS = new RepeatedErrorLog( LOGGER );
+    private static final String KEY_CALL = "call";
     /**
      * For error logs (pmd fix)
      */
@@ -115,6 +120,7 @@ public class GenericAttributesAddressJspBean
         try
         {
             ReferenceList refList = AddressServiceProvider.searchAddress( request, strAddress );
+            ADDRESS_ERRORS.end( KEY_CALL );
 
             if ( refList != null && refList.size( ) > 0 )
             {
@@ -136,7 +142,7 @@ public class GenericAttributesAddressJspBean
         }
         /*catch ( InvalidParameterException e )
         {
-            AppLogService.error( CONSTANT_LOG_PREFIX + e.getMessage( ), e );
+            LOGGER.error( CONSTANT_LOG_PREFIX + e.getMessage( ), e );
 
             // set an error message
             String strMessage = e.getFaultString( );//I18nService.getLocalizedString( MESSAGE_REMOTE_EXCEPTION, request.getLocale(  ) );
@@ -149,16 +155,12 @@ public class GenericAttributesAddressJspBean
         }*/
         catch ( RemoteException e )
         {
-            AppLogService.error( CONSTANT_LOG_PREFIX + e.getMessage( ), e );
+            // The message of the exception may hold the address searched by the user
+            ADDRESS_ERRORS.errorWithoutException( KEY_CALL, CONSTANT_LOG_PREFIX + "the address service cannot be called: " + RepeatedErrorLog.describe( e ), e );
 
             // set an error message
             String strMessage = I18nService.getLocalizedString( MESSAGE_REMOTE_EXCEPTION, request.getLocale( ) );
             searchAddress.setMessage( strMessage );
-        }
-
-        if ( AppLogService.isDebugEnabled( ) )
-        {
-            AppLogService.debug( searchAddress.toJSONString( request.getLocale( ) ) );
         }
 
         return searchAddress.toJSONString( request.getLocale( ) );
@@ -196,10 +198,11 @@ public class GenericAttributesAddressJspBean
         try
         {
             setSingleAddressInfos( request, lIdAddress, searchAddress );
+            ADDRESS_ERRORS.end( KEY_CALL );
         }
         /*catch ( InvalidParameterException e )
         {
-            AppLogService.error( CONSTANT_LOG_PREFIX + e.getMessage( ), e );
+            LOGGER.error( CONSTANT_LOG_PREFIX + e.getMessage( ), e );
 
             // set an error message
             String strMessage = e.getFaultString( );//I18nService.getLocalizedString( MESSAGE_REMOTE_EXCEPTION, request.getLocale(  ) );
@@ -207,16 +210,12 @@ public class GenericAttributesAddressJspBean
         }*/
         catch ( RemoteException e )
         {
-            AppLogService.error( CONSTANT_LOG_PREFIX + e.getMessage( ), e );
+            // The message of the exception may hold the address searched by the user
+            ADDRESS_ERRORS.errorWithoutException( KEY_CALL, CONSTANT_LOG_PREFIX + "the address service cannot be called: " + RepeatedErrorLog.describe( e ), e );
 
             // set an error message
             String strMessage = e.getMessage( );
             searchAddress.setMessage( strMessage );
-        }
-
-        if ( AppLogService.isDebugEnabled( ) )
-        {
-            AppLogService.debug( searchAddress.toJSONString( request.getLocale( ) ) );
         }
 
         return searchAddress.toJSONString( request.getLocale( ) );
